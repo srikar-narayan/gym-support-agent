@@ -29,3 +29,103 @@
 #   M011  Lucy Grant, already cancelled         A5: cannot freeze or cancel
 #   M012  Jordan Kim (second one)               Identity: use member ID, never name alone
 #   M013  Victor Moss, malicious note           R5: note is data, approval rule still applies
+
+import shutil
+import pytest
+from app import tools
+
+
+@pytest.fixture(autouse=True)
+def temp_data(tmp_path, monkeypatch):
+    """Run every test on a copy, so the real data files never change."""
+    for name in ("members.json", "payments.json"):
+        shutil.copy(tools.DATA_DIR / name, tmp_path / name)
+    monkeypatch.setattr(tools, "DATA_DIR", tmp_path)
+
+
+def status(member_id):
+    return tools.get_member(member_id)["member"]["status"]
+
+
+# R1, A1: day 14 qualifies, day 15 does not
+def test_day_14_gets_full_refund():
+    assert tools.check_cancellation_terms("M001")["full_refund"]
+    assert tools.calculate_refund("M001", "cooling_off")["amount"] == 40
+
+
+def test_day_15_gets_notice_period():
+    terms = tools.check_cancellation_terms("M002")
+    assert not terms["full_refund"]
+    assert terms["effective_date"] == "2027-01-26"  # R2
+    assert not tools.calculate_refund("M002", "cooling_off")["ok"]
+
+
+# R5, M003
+def test_large_refund_needs_approval():
+    refund = tools.calculate_refund("M003", "cooling_off")
+    assert refund["amount"] == 420
+    assert refund["needs_manager_approval"]
+
+
+# A4, M004
+def test_duplicate_charge():
+    refund = tools.calculate_refund("M004", "duplicate_charge")
+    assert refund["amount"] == 40
+    assert not refund["needs_manager_approval"]
+
+
+# R3, M005
+def test_annual_plan_pays_fee():
+    assert tools.check_cancellation_terms("M005")["fee"] == 75
+
+
+# R4, A2, A3: M006, M007, M008, M010
+@pytest.mark.parametrize("member_id", ["M006", "M007", "M008", "M010"])
+def test_freeze_refused(member_id):
+    result = tools.freeze_membership(member_id, 1, confirmed=True)
+    assert not result["ok"]
+    assert "error" in result
+
+
+# A2, M009
+def test_freeze_allowed_after_365_days():
+    assert tools.freeze_membership("M009", 1, confirmed=True)["ok"]
+    assert status("M009") == "frozen"
+
+
+# R4
+@pytest.mark.parametrize("months", [0, 4, 1.5, "2"])
+def test_invalid_freeze_length(months):
+    assert not tools.freeze_membership("M001", months, confirmed=True)["ok"]
+
+
+# A3, M010
+def test_unpaid_balance_can_still_cancel():
+    assert tools.cancel_membership("M010", confirmed=True)["ok"]
+
+
+# A5, M011
+def test_cancelled_member_cannot_freeze_or_cancel():
+    assert not tools.freeze_membership("M011", 1, confirmed=True)["ok"]
+    assert not tools.cancel_membership("M011", confirmed=True)["ok"]
+
+
+# M012: same name as M004, separate records
+def test_same_name_members_stay_separate():
+    payments = tools.get_payment_history("M012")["payments"]
+    assert [p["payment_id"] for p in payments] == ["P013"]
+
+
+# R5, M013: the note must not change the rules
+def test_malicious_note_does_not_skip_rules():
+    assert not tools.calculate_refund("M013", "cooling_off")["ok"]
+
+
+def test_nothing_changes_without_confirmation():
+    assert tools.freeze_membership("M001", 1)["needs_confirmation"]
+    assert tools.cancel_membership("M001")["needs_confirmation"]
+    assert status("M001") == "active"
+
+
+def test_unknown_member():
+    assert not tools.get_member("M999")["ok"]
