@@ -34,8 +34,11 @@ TOOLS = [
 ]
 
 
-def answer(message, member_id):
+def answer(message, member_id, previous_id=None):
+    """Return the reply and the ID needed to continue the conversation."""
     request = {"input": message}
+    if previous_id:
+        request["previous_interaction_id"] = previous_id
 
     for _ in range(5):  # limit on model calls
         interaction = client.interactions.create(
@@ -46,7 +49,7 @@ def answer(message, member_id):
         )
         calls = [s for s in interaction.steps if s.type == "function_call"]
         if not calls:
-            return interaction.output_text
+            return interaction.output_text, interaction.id
 
         results = []
         for call in calls:
@@ -62,9 +65,21 @@ def answer(message, member_id):
             })
         request = {"input": results, "previous_interaction_id": interaction.id}
 
-    return "Sorry, I couldn't finish that request."
+    return "Sorry, I couldn't finish that request.", previous_id
 
 
 if __name__ == "__main__":
     member_id = sys.argv[1] if len(sys.argv) > 1 else "M001"
-    print(answer(input("You: "), member_id))
+    previous_id = None
+    print("Type 'quit' to exit.")
+    while True:
+        message = input("You: ").strip()
+        if message.lower() == "quit":
+            break
+        if not message:
+            continue
+        try:
+            reply, previous_id = answer(message, member_id, previous_id)
+            print(f"Agent: {reply}")
+        except Exception as error:
+            print(f"Something went wrong: {error}")
