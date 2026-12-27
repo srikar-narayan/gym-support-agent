@@ -1,1 +1,86 @@
-[]
+[
+  {
+    "payment_id": "P001",
+    "member_id": "M001",
+    "amount": 40,
+    "date": "2026-12-13"
+  },
+  {
+    "payment_id": "P002",
+    "member_id": "M002",
+    "amount": 40,
+    "date": "2026-12-12"
+  },
+  {
+    "payment_id": "P003",
+    "member_id": "M003",
+    "amount": 420,
+    "date": "2026-12-20"
+  },
+  {
+    "payment_id": "P004",
+    "member_id": "M004",
+    "amount": 40,
+    "date": "2026-12-10"
+  },
+  {
+    "payment_id": "P005",
+    "member_id": "M004",
+    "amount": 40,
+    "date": "2026-12-10"
+  },
+  {
+    "payment_id": "P006",
+    "member_id": "M005",
+    "amount": 35,
+    "date": "2026-12-01"
+  },
+  {
+    "payment_id": "P007",
+    "member_id": "M006",
+    "amount": 40,
+    "date": "2026-11-15"
+  },
+  {
+    "payment_id": "P008",
+    "member_id": "M007",
+    "amount": 40,
+    "date": "2026-12-05"
+  },
+  {
+    "payment_id": "P009",
+    "member_id": "M008",
+    "amount": 40,
+    "date": "2026-12-20"
+  },
+  {
+    "payment_id": "P010",
+    "member_id": "M009",
+    "amount": 35,
+    "date": "2026-12-01"
+  },
+  {
+    "payment_id": "P011",
+    "member_id": "M010",
+    "amount": 40,
+    "date": "2026-10-14"
+  },
+  {
+    "payment_id": "P012",
+    "member_id": "M011",
+    "amount": 40,
+    "date": "2026-10-01"
+  },
+  {
+    "payment_id": "P013",
+    "member_id": "M012",
+    "amount": 35,
+    "date": "2026-12-05"
+  },
+  {
+    "payment_id": "P014",
+    "member_id": "M013",
+    "amount": 40,
+    "date": "2026-12-22"
+  }
+]
