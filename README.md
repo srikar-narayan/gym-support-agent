@@ -1,6 +1,6 @@
 # Gym Support Agent
 
-A command-line AI support agent for Ironleaf Fitness, a made-up gym. Work in progress.
+A command-line AI support agent for TreeLeaf Fitness, a made-up gym. Work in progress.
 
 ## Setup
 
